@@ -1,0 +1,211 @@
+/* ===== SmartQueue : design global ===== */
+:root {
+    --sq-primary: #2563eb;
+    --sq-primary-dark: #1d4ed8;
+    --sq-navy: #0f172a;
+    --sq-navy-2: #1e293b;
+    --sq-bg: #f4f7fb;
+    --sq-text: #1e293b;
+    --sq-muted: #64748b;
+    --sq-border: #e2e8f0;
+    --sq-radius: 14px;
+    --sq-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+}
+
+html { height: 100%; }
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+    background: var(--sq-bg);
+    color: var(--sq-text);
+}
+
+.sq-main {
+    flex: 1 0 auto;
+    animation: sqFade 0.35s ease both;
+}
+
+@keyframes sqFade {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.sq-container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+}
+
+/* ----- Barre de navigation ----- */
+.sq-nav {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    background: linear-gradient(135deg, var(--sq-navy), var(--sq-navy-2));
+    padding: 0.7rem 0;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.25);
+}
+
+.sq-nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.sq-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.25rem;
+    text-decoration: none;
+}
+
+.sq-brand:hover { color: #fff; }
+
+.sq-brand-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--sq-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+}
+
+.sq-toggler {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    border-radius: 10px;
+    padding: 0.2rem 0.6rem;
+    font-size: 1.5rem;
+    line-height: 1.2;
+}
+
+.sq-collapse { flex-basis: 100%; padding-top: 0.75rem; }
+
+.sq-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sq-link {
+    color: rgba(255, 255, 255, 0.78);
+    text-decoration: none;
+    padding: 0.5rem 0.9rem;
+    border-radius: 10px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.sq-link:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
+.sq-link.active { color: #fff; background: rgba(255, 255, 255, 0.16); }
+
+.sq-link-cta { background: var(--sq-primary); color: #fff; }
+.sq-link-cta:hover { background: var(--sq-primary-dark); }
+
+.sq-badge {
+    background: #ef4444;
+    color: #fff;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sq-user {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.8rem;
+}
+
+.sq-role {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 2px 9px;
+}
+
+@media (min-width: 992px) {
+    .sq-toggler { display: none; }
+
+    .sq-collapse {
+        display: flex !important;
+        flex-basis: auto;
+        padding-top: 0;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .sq-menu { flex-direction: row; align-items: center; }
+}
+
+/* ----- Pied de page ----- */
+.sq-footer {
+    flex-shrink: 0;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 0.85rem;
+    padding: 1.5rem 0;
+}
+
+/* ----- Composants Bootstrap harmonisés ----- */
+.btn {
+    border-radius: 10px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--sq-primary);
+    --bs-btn-border-color: var(--sq-primary);
+    --bs-btn-hover-bg: var(--sq-primary-dark);
+    --bs-btn-hover-border-color: var(--sq-primary-dark);
+    --bs-btn-active-bg: #1e40af;
+    --bs-btn-active-border-color: #1e40af;
+}
+
+.form-control {
+    border-radius: 10px;
+    padding: 0.65rem 0.9rem;
+}
+
+.form-control:focus {
+    border-color: var(--sq-primary);
+    box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.15);
+}
+
+.sq-card {
+    background: #fff;
+    border: 1px solid var(--sq-border);
+    border-radius: var(--sq-radius);
+    box-shadow: var(--sq-shadow);
+    padding: 1.5rem;
+}

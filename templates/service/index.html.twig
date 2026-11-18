@@ -1,0 +1,120 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}SmartQueue - Services{% endblock %}
+
+{% block body %}
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f4f7fb;
+    }
+
+    .navbar {
+        background: #1e293b;
+        padding: 18px 50px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .logo {
+        color: white;
+        font-size: 25px;
+        font-weight: bold;
+    }
+
+    .back {
+        color: white;
+        text-decoration: none;
+    }
+
+    .container {
+        max-width: 1000px;
+        margin: 60px auto;
+        padding: 0 20px;
+    }
+
+    h1 {
+        text-align: center;
+        color: #1e293b;
+        margin-bottom: 40px;
+    }
+
+    .services {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 25px;
+    }
+
+    .service {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    .service h2 {
+        color: #2563eb;
+        margin-bottom: 20px;
+    }
+
+    .ticket-button {
+        display: inline-block;
+        background: #2563eb;
+        color: white;
+        text-decoration: none;
+        padding: 10px 20px;
+        border-radius: 7px;
+    }
+
+    .ticket-button:hover {
+        background: #1d4ed8;
+    }
+</style>
+
+<nav class="navbar">
+
+    <div class="logo">
+        SmartQueue
+    </div>
+
+    <a href="{{ path('app_home') }}" class="back">
+        ← Accueil
+    </a>
+
+</nav>
+
+<div class="container">
+
+    <h1>Choisissez un service</h1>
+
+    <div class="services">
+
+        {% for service in services %}
+
+            <div class="service">
+
+                <h2>
+                    {{ service.nom }}
+                </h2>
+
+                <a href="{{ path('app_ticket_create', {'id': service.id}) }}" class="ticket-button">
+                    Prendre un ticket
+                </a>
+
+            </div>
+
+        {% else %}
+
+            <p>Aucun service disponible.</p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

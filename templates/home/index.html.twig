@@ -1,0 +1,195 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}SmartQueue - Accueil{% endblock %}
+
+{% block body %}
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f4f7fb;
+    }
+
+    .navbar {
+        background: #1e293b;
+        padding: 18px 50px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .logo {
+        color: white;
+        font-size: 25px;
+        font-weight: bold;
+    }
+
+    .nav-links {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+    }
+
+    .nav-links a {
+        color: white;
+        text-decoration: none;
+        padding: 9px 16px;
+        border-radius: 6px;
+    }
+
+    .nav-links a:hover {
+        background: #334155;
+    }
+
+    .btn-primary {
+        background: #2563eb;
+    }
+
+    .hero {
+        min-height: 75vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 40px 20px;
+    }
+
+    .hero-content {
+        max-width: 750px;
+    }
+
+    .hero h1 {
+        font-size: 58px;
+        margin-bottom: 15px;
+        color: #1e293b;
+    }
+
+    .hero h1 span {
+        color: #2563eb;
+    }
+
+    .hero h2 {
+        font-size: 28px;
+        color: #475569;
+        font-weight: normal;
+        margin-bottom: 20px;
+    }
+
+    .hero p {
+        color: #64748b;
+        font-size: 18px;
+        line-height: 1.6;
+        margin-bottom: 35px;
+    }
+
+    .buttons {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .button {
+        text-decoration: none;
+        padding: 14px 28px;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: bold;
+    }
+
+    .button-primary {
+        background: #2563eb;
+        color: white;
+    }
+
+    .button-secondary {
+        background: white;
+        color: #2563eb;
+        border: 2px solid #2563eb;
+    }
+
+    .button:hover {
+        opacity: 0.9;
+    }
+
+    .welcome {
+        color: white;
+        margin-right: 10px;
+    }
+</style>
+
+<nav class="navbar">
+
+    <div class="logo">
+        SmartQueue
+    </div>
+
+    <div class="nav-links">
+
+        {% if app.user %}
+            <span class="welcome">
+                Bonjour {{ app.user.userIdentifier }}
+            </span>
+
+            <a href="{{ path('app_logout') }}">
+                Déconnexion
+            </a>
+        {% else %}
+            <a href="{{ path('app_login') }}">
+                Connexion
+            </a>
+
+            <a href="{{ path('app_register') }}" class="btn-primary">
+                Inscription
+            </a>
+        {% endif %}
+
+    </div>
+
+</nav>
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <h1>
+            Bienvenue sur <span>SmartQueue</span>
+        </h1>
+
+        <h2>
+            Gestion intelligente des files d'attente
+        </h2>
+
+        <p>
+            SmartQueue permet de gérer les files d'attente de manière
+            simple, rapide et efficace. Choisissez un service,
+            prenez votre ticket et suivez votre position.
+        </p>
+
+        <div class="buttons">
+
+            {% if app.user %}
+
+                <a href="#" class="button button-primary">
+                    Prendre un ticket
+                </a>
+
+            {% else %}
+
+                <a href="{{ path('app_login') }}" class="button button-primary">
+                    Se connecter
+                </a>
+
+                <a href="{{ path('app_register') }}" class="button button-secondary">
+                    Créer un compte
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
