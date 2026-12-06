@@ -63,7 +63,7 @@
                                     </a>
                                 </li>
                             {% endif %}
-                            
+
                             {% if is_granted('ROLE_AGENT') %}
                                 <li>
                                     <a class="sq-link {{ route starts with 'app_agent' ? 'active' : '' }}" href="{{ path('app_agent') }}">
@@ -82,8 +82,8 @@
                                 </a>
                             </li>
 
-                            <li>
-                                <span class="sq-user">
+                                                      <li>
+                                <a class="sq-link {{ route == 'app_account' ? 'active' : '' }}" href="{{ path('app_account') }}">
                                     <i class="bi bi-person-circle"></i>
                                     {{ app.user.userIdentifier }}
                                     <span class="sq-role">
@@ -91,7 +91,7 @@
                                         {% elseif is_granted('ROLE_AGENT') %}Agent
                                         {% else %}Client{% endif %}
                                     </span>
-                                </span>
+                                </a>
                             </li>
                             <li>
                                 <a class="sq-link" href="{{ path('app_logout') }}">
