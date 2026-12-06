@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% form_theme form 'bootstrap_5_layout.html.twig' %}
+
+{% block title %}{{ titre }} - Administration{% endblock %}
+
+{% block body %}
+<div class="sq-container py-4" style="max-width: 640px;">
+
+    <h1 class="h3 fw-bold mb-4">{{ titre }}</h1>
+
+    <div class="sq-card">
+        {{ form_start(form) }}
+            {{ form_widget(form) }}
+
+            <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg"></i> Enregistrer
+                </button>
+                <a href="{{ path('app_admin_categorie_index') }}" class="btn btn-outline-secondary">Annuler</a>
+            </div>
+        {{ form_end(form) }}
+    </div>
+
+</div>
+{% endblock %}
