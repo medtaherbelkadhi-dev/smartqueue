@@ -55,6 +55,15 @@
                                 </a>
                             </li>
 
+                            
+                            {% if is_granted('ROLE_ADMIN') %}
+                                <li>
+                                    <a class="sq-link {{ route == 'app_admin' ? 'active' : '' }}" href="{{ path('app_admin') }}">
+                                        <i class="bi bi-shield-lock"></i> Administration
+                                    </a>
+                                </li>
+                            {% endif %}
+                            
                             {% if is_granted('ROLE_AGENT') %}
                                 <li>
                                     <a class="sq-link {{ route starts with 'app_agent' ? 'active' : '' }}" href="{{ path('app_agent') }}">

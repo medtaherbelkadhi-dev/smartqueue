@@ -1,0 +1,94 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration - SmartQueue{% endblock %}
+
+{% block body %}
+<div class="sq-container py-4">
+
+    <div class="mb-4">
+        <h1 class="h3 fw-bold mb-1">Tableau de bord administrateur</h1>
+        <p class="text-secondary mb-0">Vue d'ensemble de SmartQueue</p>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="sq-card text-center h-100">
+                <i class="bi bi-people fs-2 text-primary"></i>
+                <div class="fs-2 fw-bold">{{ totalUsers }}</div>
+                <div class="text-secondary">Utilisateurs</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="sq-card text-center h-100">
+                <i class="bi bi-grid fs-2 text-primary"></i>
+                <div class="fs-2 fw-bold">{{ totalServices }}</div>
+                <div class="text-secondary">Services</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="sq-card text-center h-100">
+                <i class="bi bi-ticket-perforated fs-2 text-primary"></i>
+                <div class="fs-2 fw-bold">{{ totalTickets }}</div>
+                <div class="text-secondary">Tickets au total</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="sq-card text-center h-100">
+                <i class="bi bi-hourglass-split fs-2 text-warning"></i>
+                <div class="fs-2 fw-bold">{{ enAttente }}</div>
+                <div class="text-secondary">En attente</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6">
+            <div class="sq-card text-center">
+                <i class="bi bi-play-circle fs-2 text-info"></i>
+                <div class="fs-3 fw-bold">{{ enCours }}</div>
+                <div class="text-secondary">En cours</div>
+            </div>
+        </div>
+        <div class="col-6">
+            <div class="sq-card text-center">
+                <i class="bi bi-check-circle fs-2 text-success"></i>
+                <div class="fs-3 fw-bold">{{ termines }}</div>
+                <div class="text-secondary">Terminés</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="sq-card">
+        <h2 class="h5 fw-bold mb-3">Derniers tickets</h2>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Numéro</th>
+                        <th>Service</th>
+                        <th>Client</th>
+                        <th>Statut</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for ticket in derniersTickets %}
+                    <tr>
+                        <td class="fw-semibold">{{ ticket.numero }}</td>
+                        <td>{{ ticket.service.nom }}</td>
+                        <td>{{ ticket.client.userIdentifier }}</td>
+                        <td><span class="badge text-bg-secondary">{{ ticket.status }}</span></td>
+                        <td>{{ ticket.dateCreation|date('d/m/Y H:i') }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-secondary py-4">Aucun ticket pour le moment.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
