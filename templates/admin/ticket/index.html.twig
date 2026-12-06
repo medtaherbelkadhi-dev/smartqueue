@@ -1,0 +1,89 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tickets - Administration{% endblock %}
+
+{% block body %}
+{% set couleurs = {'En attente': 'warning', 'En cours': 'info', 'Terminé': 'success'} %}
+
+<div class="sq-container py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Tickets</h1>
+            <p class="text-secondary mb-0">Suivez et gérez toutes les réservations</p>
+        </div>
+        <a href="{{ path('app_admin') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour
+        </a>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a href="{{ path('app_admin_ticket_index') }}"
+           class="btn btn-sm {{ statutActif == '' ? 'btn-primary' : 'btn-outline-primary' }}">Tous</a>
+        {% for s in statuts %}
+            <a href="{{ path('app_admin_ticket_index', {statut: s}) }}"
+               class="btn btn-sm {{ statutActif == s ? 'btn-primary' : 'btn-outline-primary' }}">{{ s }}</a>
+        {% endfor %}
+    </div>
+
+    <div class="sq-card">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Numéro</th>
+                        <th>Service</th>
+                        <th>Client</th>
+                        <th>Statut</th>
+                        <th>Date</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for ticket in tickets %}
+                    <tr>
+                        <td class="fw-semibold">{{ ticket.numero }}</td>
+                        <td>{{ ticket.service ? ticket.service.nom : '—' }}</td>
+                        <td>{{ ticket.client ? ticket.client.userIdentifier : '—' }}</td>
+                        <td>
+                            <span class="badge text-bg-{{ couleurs[ticket.status]|default('secondary') }}">{{ ticket.status }}</span>
+                        </td>
+                        <td>{{ ticket.dateCreation|date('d/m/Y H:i') }}</td>
+                        <td class="text-end">
+                            <form method="post"
+                                  action="{{ path('app_admin_ticket_status', {id: ticket.id}) }}"
+                                  class="d-inline-flex gap-1 align-items-center">
+                                <input type="hidden" name="_token" value="{{ csrf_token('status' ~ ticket.id) }}">
+                                <select name="status" class="form-select form-select-sm" style="width: auto;">
+                                    {% for s in statuts %}
+                                        <option value="{{ s }}" {{ ticket.status == s ? 'selected' : '' }}>{{ s }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-check-lg"></i>
+                                </button>
+                            </form>
+
+                            <form method="post"
+                                  action="{{ path('app_admin_ticket_delete', {id: ticket.id}) }}"
+                                  class="d-inline"
+                                  onsubmit="return confirm('Supprimer ce ticket ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ ticket.id) }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-secondary py-4">Aucun ticket pour ce filtre.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
