@@ -19,14 +19,26 @@
             </p>
         </div>
 
-        {% if unreadCount > 0 %}
-            <form method="post" action="{{ path('app_notification_read_all') }}">
-                <input type="hidden" name="_token" value="{{ csrf_token('read_all') }}">
-                <button type="submit" class="btn btn-outline-primary">
-                    <i class="bi bi-check2-all"></i> Tout marquer comme lu
-                </button>
-            </form>
-        {% endif %}
+        <div class="d-flex flex-wrap gap-2">
+            {% if unreadCount > 0 %}
+                <form method="post" action="{{ path('app_notification_read_all') }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('read_all') }}">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="bi bi-check2-all"></i> Tout marquer comme lu
+                    </button>
+                </form>
+            {% endif %}
+
+            {% if readCount > 0 %}
+                <form method="post" action="{{ path('app_notification_delete_read') }}"
+                      onsubmit="return confirm('Supprimer toutes les notifications lues ?');">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete_read') }}">
+                    <button type="submit" class="btn btn-outline-danger">
+                        <i class="bi bi-trash"></i> Supprimer les lues
+                    </button>
+                </form>
+            {% endif %}
+        </div>
     </div>
 
     {% if notifications is empty %}
@@ -49,16 +61,26 @@
                             </div>
                         </div>
 
-                        {% if not notification.isRead %}
-                            <form method="post" action="{{ path('app_notification_read', {id: notification.id}) }}">
-                                <input type="hidden" name="_token" value="{{ csrf_token('read' ~ notification.id) }}">
-                                <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap">
-                                    <i class="bi bi-check2"></i> Marquer comme lue
+                        <div class="d-flex gap-2 align-items-start">
+                            {% if not notification.isRead %}
+                                <form method="post" action="{{ path('app_notification_read', {id: notification.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('read' ~ notification.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap">
+                                        <i class="bi bi-check2"></i> Marquer comme lue
+                                    </button>
+                                </form>
+                            {% else %}
+                                <span class="badge text-bg-secondary">Lue</span>
+                            {% endif %}
+
+                            <form method="post" action="{{ path('app_notification_delete', {id: notification.id}) }}"
+                                  onsubmit="return confirm('Supprimer cette notification ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ notification.id) }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                                    <i class="bi bi-trash"></i>
                                 </button>
                             </form>
-                        {% else %}
-                            <span class="badge text-bg-secondary">Lue</span>
-                        {% endif %}
+                        </div>
                     </div>
                 </div>
             {% endfor %}
