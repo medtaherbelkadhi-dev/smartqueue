@@ -17,9 +17,15 @@
         <div class="sq-card p-4">
 
             {% if error %}
-                <div class="alert alert-danger">
-                    <i class="bi bi-exclamation-triangle"></i> Email ou mot de passe incorrect.
-                </div>
+                {% if 'Too many' in error.messageKey %}
+                    <div class="alert alert-warning">
+                        <i class="bi bi-hourglass-split"></i> Trop de tentatives de connexion échouées. Réessayez dans une minute.
+                    </div>
+                {% else %}
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle"></i> Email ou mot de passe incorrect.
+                    </div>
+                {% endif %}
             {% endif %}
 
             {% if app.user %}
