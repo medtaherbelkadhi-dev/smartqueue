@@ -17,7 +17,15 @@ class Service
 
     #[ORM\Column(length: 255)]
     private ?string $nom = null;
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $description = null;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $image = null;
+
+    #[ORM\ManyToOne(targetEntity: Categorie::class, inversedBy: 'services')]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?Categorie $categorie = null;
     /**
      * @var Collection<int, Ticket>
      */
@@ -45,7 +53,41 @@ class Service
 
         return $this;
     }
+    public function getDescription(): ?string
+    {
+        return $this->description;
+    }
 
+    public function setDescription(?string $description): static
+    {
+        $this->description = $description;
+
+        return $this;
+    }
+
+    public function getImage(): ?string
+    {
+        return $this->image;
+    }
+
+    public function setImage(?string $image): static
+    {
+        $this->image = $image;
+
+        return $this;
+    }
+
+    public function getCategorie(): ?Categorie
+    {
+        return $this->categorie;
+    }
+
+    public function setCategorie(?Categorie $categorie): static
+    {
+        $this->categorie = $categorie;
+
+        return $this;
+    }
     /**
      * @return Collection<int, Ticket>
      */
