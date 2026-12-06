@@ -1,322 +1,76 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}SmartQueue - Espace Agent{% endblock %}
+{% block title %}Espace agent - SmartQueue{% endblock %}
 
 {% block body %}
+<div class="sq-container py-4">
 
-<style>
-    body {
-        margin: 0;
-        font-family: Arial, sans-serif;
-        background: #f4f7fb;
-    }
-
-    .navbar {
-        background: #1e293b;
-        padding: 18px 50px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    .logo {
-        color: white;
-        font-size: 25px;
-        font-weight: bold;
-    }
-
-    .navbar a {
-        color: white;
-        text-decoration: none;
-    }
-
-    .container {
-        max-width: 1100px;
-        margin: 50px auto;
-        padding: 0 20px;
-    }
-
-    h1 {
-        text-align: center;
-        color: #1e293b;
-        margin-bottom: 40px;
-    }
-
-    h2 {
-        color: #1e293b;
-    }
-
-    .services {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 20px;
-        margin-bottom: 45px;
-    }
-
-    .service {
-        background: white;
-        padding: 25px;
-        border-radius: 12px;
-        text-align: center;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-    }
-
-    .service h3 {
-        color: #2563eb;
-        margin-bottom: 20px;
-    }
-
-    .service-button {
-        display: inline-block;
-        background: #2563eb;
-        color: white;
-        text-decoration: none;
-        padding: 10px 18px;
-        border-radius: 7px;
-    }
-
-    .service-button:hover {
-        background: #1d4ed8;
-    }
-
-    .current-ticket {
-        background: #ecfdf5;
-        border: 2px solid #16a34a;
-        padding: 35px;
-        border-radius: 15px;
-        text-align: center;
-        margin-bottom: 40px;
-    }
-
-    .current-ticket h2 {
-        color: #166534;
-    }
-
-    .current-number {
-        font-size: 60px;
-        font-weight: bold;
-        color: #16a34a;
-        margin: 20px 0;
-    }
-
-    .current-service {
-        font-size: 22px;
-        color: #334155;
-        margin-bottom: 25px;
-    }
-
-    .finish-button {
-        display: inline-block;
-        background: #dc2626;
-        color: white;
-        text-decoration: none;
-        padding: 12px 25px;
-        border-radius: 7px;
-    }
-
-    .finish-button:hover {
-        background: #b91c1c;
-    }
-
-    .queue {
-        background: white;
-        padding: 30px;
-        border-radius: 12px;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-    }
-
-    .queue-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 20px;
-    }
-
-    .ticket {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 20px;
-        border-bottom: 1px solid #e2e8f0;
-    }
-
-    .ticket:last-child {
-        border-bottom: none;
-    }
-
-    .ticket-number {
-        font-size: 28px;
-        font-weight: bold;
-        color: #2563eb;
-    }
-
-    .ticket-info {
-        color: #64748b;
-        margin-top: 5px;
-    }
-
-    .call-button {
-        background: #16a34a;
-        color: white;
-        text-decoration: none;
-        padding: 10px 18px;
-        border-radius: 7px;
-    }
-
-    .call-button:hover {
-        background: #15803d;
-    }
-
-    .empty {
-        text-align: center;
-        color: #64748b;
-        padding: 30px;
-    }
-
-    .no-current {
-        background: #f8fafc;
-        padding: 25px;
-        border-radius: 12px;
-        text-align: center;
-        color: #64748b;
-        margin-bottom: 40px;
-    }
-</style>
-
-<nav class="navbar">
-
-    <div class="logo">
-        SmartQueue - Agent
+    <div class="mb-4">
+        <h1 class="h3 fw-bold mb-1">Espace agent</h1>
+        <p class="text-secondary mb-0">Choisissez un service pour gérer sa file d'attente</p>
     </div>
 
-    <a href="{{ path('app_home') }}">
-        Accueil
-    </a>
-
-</nav>
-
-<div class="container">
-
-    <h1>Espace Agent</h1>
-
-    <h2>Choisir un service</h2>
-
-    <div class="services">
-
+    <div class="d-flex flex-wrap gap-2 mb-4">
         {% for service in services %}
-
-            <div class="service">
-
-                <h3>
-                    {{ service.nom }}
-                </h3>
-
-                <a
-                    href="{{ path('app_agent_service', {'id': service.id}) }}"
-                    class="service-button"
-                >
-                    Gérer la file
-                </a>
-
-            </div>
-
+            <a href="{{ path('app_agent_service', {id: service.id}) }}"
+               class="btn {{ selectedService and selectedService.id == service.id ? 'btn-primary' : 'btn-outline-primary' }}">
+                <i class="bi bi-grid"></i> {{ service.nom }}
+            </a>
+        {% else %}
+            <span class="text-secondary">Aucun service disponible.</span>
         {% endfor %}
-
     </div>
 
     {% if selectedService %}
 
         {% if currentTicket %}
+            <div class="sq-card text-center mb-4" style="border: 2px solid #16a34a; background: #ecfdf5;">
+                <div class="text-success fw-semibold"><i class="bi bi-megaphone"></i> Ticket en cours</div>
+                <div class="display-3 fw-bold text-success my-2">{{ currentTicket.numero }}</div>
+                <div class="text-secondary mb-3">{{ currentTicket.service.nom }}</div>
 
-            <div class="current-ticket">
-
-                <h2>🎫 Ticket en cours</h2>
-
-                <div class="current-number">
-                    {{ currentTicket.numero }}
-                </div>
-
-                <div class="current-service">
-                    {{ currentTicket.service.nom }}
-                </div>
-
-                <a
-                    href="{{ path('app_agent_finish', {'id': currentTicket.id}) }}"
-                    class="finish-button"
-                >
-                    Terminer le ticket
-                </a>
-
+                <form method="post" action="{{ path('app_agent_finish', {id: currentTicket.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('finish' ~ currentTicket.id) }}">
+                    <button type="submit" class="btn btn-danger btn-lg">
+                        <i class="bi bi-check2-circle"></i> Terminer le ticket
+                    </button>
+                </form>
             </div>
-
         {% else %}
-
-            <div class="no-current">
-                Aucun ticket en cours pour ce service.
+            <div class="sq-card text-center text-secondary mb-4">
+                <i class="bi bi-inbox fs-2"></i>
+                <div>Aucun ticket en cours pour ce service.</div>
             </div>
-
         {% endif %}
 
-        <div class="queue">
-
-            <div class="queue-header">
-
-                <h2>
-                    File : {{ selectedService.nom }}
-                </h2>
-
-                <span>
-                    {{ tickets|length }} ticket(s) en attente
-                </span>
-
+        <div class="sq-card">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0">File : {{ selectedService.nom }}</h2>
+                <span class="badge text-bg-secondary">{{ tickets|length }} ticket(s) en attente</span>
             </div>
 
-            {% if tickets is not empty %}
-
-                {% for ticket in tickets %}
-
-                    <div class="ticket">
-
-                        <div>
-
-                            <div class="ticket-number">
-                                {{ ticket.numero }}
-                            </div>
-
-                            <div class="ticket-info">
-                                Créé le
-                                {{ ticket.dateCreation|date('d/m/Y à H:i') }}
-                            </div>
-
-                        </div>
-
-                        {% if not currentTicket %}
-
-                            <a
-                                href="{{ path('app_agent_call', {'id': ticket.id}) }}"
-                                class="call-button"
-                            >
-                                Appeler
-                            </a>
-
-                        {% endif %}
-
+            {% for ticket in tickets %}
+                <div class="d-flex justify-content-between align-items-center py-3 {{ not loop.last ? 'border-bottom' : '' }}">
+                    <div>
+                        <div class="fs-4 fw-bold text-primary">{{ ticket.numero }}</div>
+                        <div class="text-secondary small">Créé le {{ ticket.dateCreation|date('d/m/Y à H:i') }}</div>
                     </div>
 
-                {% endfor %}
-
-            {% else %}
-
-                <div class="empty">
-                    Aucun ticket en attente pour ce service.
+                    {% if not currentTicket %}
+                        <form method="post" action="{{ path('app_agent_call', {id: ticket.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('call' ~ ticket.id) }}">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-megaphone"></i> Appeler
+                            </button>
+                        </form>
+                    {% endif %}
                 </div>
-
-            {% endif %}
-
+            {% else %}
+                <div class="text-center text-secondary py-4">Aucun ticket en attente pour ce service.</div>
+            {% endfor %}
         </div>
 
     {% endif %}
 
 </div>
-
 {% endblock %}
