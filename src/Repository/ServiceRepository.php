@@ -16,28 +16,29 @@ class ServiceRepository extends ServiceEntityRepository
         parent::__construct($registry, Service::class);
     }
 
-//    /**
-//     * @return Service[] Returns an array of Service objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('s')
-//            ->andWhere('s.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('s.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    /**
+     * Recherche des services par mot-clé (nom ou description) et par catégorie.
+     * Les valeurs saisies passent par des paramètres : pas de risque d'injection SQL.
+     *
+     * @return Service[]
+     */
+    public function search(string $motCle = '', ?int $categorieId = null): array
+    {
+        $qb = $this->createQueryBuilder('s')
+            ->leftJoin('s.categorie', 'c')
+            ->addSelect('c')
+            ->orderBy('s.nom', 'ASC');
 
-//    public function findOneBySomeField($value): ?Service
-//    {
-//        return $this->createQueryBuilder('s')
-//            ->andWhere('s.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+        if ($motCle !== '') {
+            $qb->andWhere('s.nom LIKE :motCle OR s.description LIKE :motCle')
+               ->setParameter('motCle', '%' . $motCle . '%');
+        }
+
+        if ($categorieId !== null) {
+            $qb->andWhere('c.id = :categorieId')
+               ->setParameter('categorieId', $categorieId);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
 }

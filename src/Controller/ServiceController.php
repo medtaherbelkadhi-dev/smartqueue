@@ -5,65 +5,80 @@ namespace App\Controller;
 use App\Entity\Notification;
 use App\Entity\Service;
 use App\Entity\Ticket;
+use App\Repository\CategorieRepository;
 use App\Repository\ServiceRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 class ServiceController extends AbstractController
 {
-    #[Route('/services', name: 'app_services')]
-    public function index(ServiceRepository $serviceRepository): Response
-    {
-        $services = $serviceRepository->findAll();
+    #[Route('/services', name: 'app_services', methods: ['GET'])]
+    public function index(
+        Request $request,
+        ServiceRepository $serviceRepository,
+        CategorieRepository $categorieRepository
+    ): Response {
+        $motCle = trim($request->query->getString('q'));
+        $categorieId = $request->query->getInt('categorie') ?: null;
 
         return $this->render('service/index.html.twig', [
-            'services' => $services,
+            'services' => $serviceRepository->search($motCle, $categorieId),
+            'categories' => $categorieRepository->findBy([], ['nom' => 'ASC']),
+            'motCle' => $motCle,
+            'categorieActive' => $categorieId,
         ]);
     }
 
-    #[Route('/ticket/create/{id}', name: 'app_ticket_create', methods: ['GET'])]
-   
-public function createTicket(
-    Service $service,
-    EntityManagerInterface $entityManager
-): Response {
-    $this->denyAccessUnlessGranted('ROLE_USER');
+    #[Route('/ticket/create/{id}', name: 'app_ticket_create', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function createTicket(
+        Service $service,
+        Request $request,
+        EntityManagerInterface $entityManager
+    ): Response {
+        $this->denyAccessUnlessGranted('ROLE_USER');
 
-    $ticket = new Ticket();
+        // Protection CSRF
+        if (!$this->isCsrfTokenValid('ticket' . $service->getId(), $request->getPayload()->getString('_token'))) {
+            $this->addFlash('danger', 'Action non autorisée (jeton de sécurité invalide).');
 
-    $ticket->setNumero('TEMP');
-    $ticket->setStatus('En attente');
-    $ticket->setDateCreation(new \DateTime());
-    $ticket->setService($service);
-    $ticket->setClient($this->getUser());
+            return $this->redirectToRoute('app_services');
+        }
 
-    $entityManager->persist($ticket);
-    $entityManager->flush();
+        $ticket = new Ticket();
+        $ticket->setNumero('TEMP');
+        $ticket->setStatus('En attente');
+        $ticket->setDateCreation(new \DateTime());
+        $ticket->setService($service);
+        $ticket->setClient($this->getUser());
 
-    $ticket->setNumero(
-        'A' . str_pad((string) $ticket->getId(), 3, '0', STR_PAD_LEFT)
-    );
+        $entityManager->persist($ticket);
+        $entityManager->flush();
 
-    $entityManager->flush();
+        $ticket->setNumero(
+            'A' . str_pad((string) $ticket->getId(), 3, '0', STR_PAD_LEFT)
+        );
 
-    $notification = new Notification();
-    $notification->setMessage(
-        'Votre ticket ' . $ticket->getNumero()
-        . ' a été créé avec succès pour le service '
-        . $service->getNom() . '.'
-    );
-    $notification->setType('Ticket créé');
-    $notification->setIsRead(false);
-    $notification->setDateCreation(new \DateTimeImmutable());
-    $notification->setUser($this->getUser());
+        $entityManager->flush();
 
-    $entityManager->persist($notification);
-    $entityManager->flush();
+        $notification = new Notification();
+        $notification->setMessage(
+            'Votre ticket ' . $ticket->getNumero()
+            . ' a été créé avec succès pour le service '
+            . $service->getNom() . '.'
+        );
+        $notification->setType('Ticket créé');
+        $notification->setIsRead(false);
+        $notification->setDateCreation(new \DateTimeImmutable());
+        $notification->setUser($this->getUser());
 
-       return $this->redirectToRoute('app_ticket_show', [
-        'id' => $ticket->getId(),
-    ]);
+        $entityManager->persist($notification);
+        $entityManager->flush();
+
+        return $this->redirectToRoute('app_ticket_show', [
+            'id' => $ticket->getId(),
+        ]);
     }
 }
