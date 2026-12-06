@@ -34,6 +34,7 @@
                         <th>Numéro</th>
                         <th>Service</th>
                         <th>Client</th>
+                        <th>Agent</th>
                         <th>Statut</th>
                         <th>Date</th>
                         <th class="text-end">Actions</th>
@@ -45,6 +46,7 @@
                         <td class="fw-semibold">{{ ticket.numero }}</td>
                         <td>{{ ticket.service ? ticket.service.nom : '—' }}</td>
                         <td>{{ ticket.client ? ticket.client.userIdentifier : '—' }}</td>
+                                                <td>{{ ticket.agent ? ticket.agent.userIdentifier : '—' }}</td>
                         <td>
                             <span class="badge text-bg-{{ couleurs[ticket.status]|default('secondary') }}">{{ ticket.status }}</span>
                         </td>
@@ -77,7 +79,7 @@
                     </tr>
                 {% else %}
                     <tr>
-                        <td colspan="6" class="text-center text-secondary py-4">Aucun ticket pour ce filtre.</td>
+                        <td colspan="7" class="text-center text-secondary py-4">Aucun ticket pour ce filtre.</td>
                     </tr>
                 {% endfor %}
                 </tbody>

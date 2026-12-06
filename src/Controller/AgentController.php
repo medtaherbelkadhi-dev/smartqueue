@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Notification;
 use App\Entity\Service;
 use App\Entity\Ticket;
+use App\Entity\User;
 use App\Repository\ServiceRepository;
 use App\Repository\TicketRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -18,13 +19,14 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class AgentController extends AbstractController
 {
     #[Route('/agent', name: 'app_agent', methods: ['GET'])]
-    public function index(ServiceRepository $serviceRepository): Response
+    public function index(ServiceRepository $serviceRepository, TicketRepository $ticketRepository): Response
     {
         return $this->render('agent/index.html.twig', [
             'services' => $serviceRepository->findBy([], ['nom' => 'ASC']),
             'selectedService' => null,
             'currentTicket' => null,
             'tickets' => [],
+            'traitesAujourdhui' => $this->countTraitesAujourdhui($ticketRepository),
         ]);
     }
 
@@ -49,6 +51,7 @@ class AgentController extends AbstractController
             'selectedService' => $service,
             'currentTicket' => $currentTicket,
             'tickets' => $tickets,
+            'traitesAujourdhui' => $this->countTraitesAujourdhui($ticketRepository),
         ]);
     }
 
@@ -88,6 +91,8 @@ class AgentController extends AbstractController
         }
 
         $ticket->setStatus('En cours');
+        $ticket->setAgent($this->getAgent());
+        $ticket->setDateAppel(new \DateTimeImmutable());
 
         $this->notifyClient(
             $entityManager,
@@ -127,6 +132,12 @@ class AgentController extends AbstractController
         }
 
         $ticket->setStatus('Terminé');
+        $ticket->setDateFin(new \DateTimeImmutable());
+
+        // Si le ticket a été appelé avant cette mise à jour, l'agent qui le termine est enregistré
+        if ($ticket->getAgent() === null) {
+            $ticket->setAgent($this->getAgent());
+        }
 
         $this->notifyClient(
             $entityManager,
@@ -140,6 +151,24 @@ class AgentController extends AbstractController
         $this->addFlash('success', 'Le ticket ' . $ticket->getNumero() . ' a été terminé.');
 
         return $this->redirectToRoute('app_agent_service', ['id' => $service->getId()]);
+    }
+
+    private function getAgent(): ?User
+    {
+        $user = $this->getUser();
+
+        return $user instanceof User ? $user : null;
+    }
+
+    private function countTraitesAujourdhui(TicketRepository $ticketRepository): int
+    {
+        $agent = $this->getAgent();
+
+        if ($agent === null) {
+            return 0;
+        }
+
+        return $ticketRepository->countTraitesDepuis($agent, new \DateTimeImmutable('today'));
     }
 
     /**
