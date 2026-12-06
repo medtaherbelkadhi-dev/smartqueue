@@ -1,0 +1,82 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Services - Administration{% endblock %}
+
+{% block body %}
+<div class="sq-container py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Services</h1>
+            <p class="text-secondary mb-0">Gérez les services proposés aux clients</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ path('app_admin') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Retour
+            </a>
+            <a href="{{ path('app_admin_service_new') }}" class="btn btn-primary">
+                <i class="bi bi-plus-lg"></i> Nouveau service
+            </a>
+        </div>
+    </div>
+
+    <div class="sq-card">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Nom</th>
+                        <th>Catégorie</th>
+                        <th>Tickets</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for service in services %}
+                    <tr>
+                        <td>
+                            {% if service.image %}
+                                <img src="{{ asset('uploads/services/' ~ service.image) }}"
+                                     alt="{{ service.nom }}"
+                                     style="width: 64px; height: 48px; object-fit: cover; border-radius: 8px;">
+                            {% else %}
+                                <span class="text-secondary"><i class="bi bi-image fs-3"></i></span>
+                            {% endif %}
+                        </td>
+                        <td class="fw-semibold">{{ service.nom }}</td>
+                        <td>
+                            {% if service.categorie %}
+                                <span class="badge text-bg-primary">{{ service.categorie.nom }}</span>
+                            {% else %}
+                                <span class="text-secondary">—</span>
+                            {% endif %}
+                        </td>
+                        <td><span class="badge text-bg-secondary">{{ service.tickets|length }}</span></td>
+                        <td class="text-end">
+                            <a href="{{ path('app_admin_service_edit', {id: service.id}) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i> Modifier
+                            </a>
+                            <form method="post"
+                                  action="{{ path('app_admin_service_delete', {id: service.id}) }}"
+                                  class="d-inline"
+                                  onsubmit="return confirm('Supprimer ce service ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ service.id) }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i> Supprimer
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-secondary py-4">Aucun service pour le moment.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
