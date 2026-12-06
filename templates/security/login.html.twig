@@ -1,38 +1,60 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Log in!{% endblock %}
+{% block title %}Connexion - SmartQueue{% endblock %}
 
 {% block body %}
-    <form method="post">
-        {% if error %}
-            <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-        {% endif %}
+<div class="sq-container py-5">
+    <div class="mx-auto" style="max-width: 440px;">
 
-        {% if app.user %}
-            <div class="mb-3">
-                You are logged in as {{ app.user.userIdentifier }}, <a href="{{ logout_path() }}">Logout</a>
-            </div>
-        {% endif %}
+        <div class="text-center mb-4">
+            <span class="sq-brand-icon mb-3" style="width: 56px; height: 56px; font-size: 1.6rem; color: #fff;">
+                <i class="bi bi-ticket-perforated"></i>
+            </span>
+            <h1 class="h3 fw-bold mb-1">Bon retour !</h1>
+            <p class="text-secondary mb-0">Connectez-vous pour gérer vos tickets</p>
+        </div>
 
-        <h1 class="h3 mb-3 font-weight-normal">Please sign in</h1>
-        <label for="username">Email</label>
-        <input type="email" value="{{ last_username }}" name="_username" id="username" class="form-control" autocomplete="email" required autofocus>
-        <label for="password">Password</label>
-        <input type="password" name="_password" id="password" class="form-control" autocomplete="current-password" required>
-        <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+        <div class="sq-card p-4">
 
-        {#
-            Uncomment this section and add a remember_me option below your firewall to activate remember me functionality.
-            See https://symfony.com/doc/current/security/remember_me.html
+            {% if error %}
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle"></i> Email ou mot de passe incorrect.
+                </div>
+            {% endif %}
 
-            <div class="checkbox mb-3">
-                <input type="checkbox" name="_remember_me" id="_remember_me">
-                <label for="_remember_me">Remember me</label>
-            </div>
-        #}
+            {% if app.user %}
+                <div class="alert alert-info">
+                    Vous êtes connecté en tant que <strong>{{ app.user.userIdentifier }}</strong>.
+                    <a href="{{ path('app_dashboard') }}">Aller à mon tableau de bord</a>
+                </div>
+            {% endif %}
 
-        <button class="btn btn-lg btn-primary" type="submit">
-            Sign in
-        </button>
-    </form>
+            <form method="post">
+                <div class="mb-3">
+                    <label for="username" class="form-label">Adresse email</label>
+                    <input type="email" value="{{ last_username }}" name="_username" id="username"
+                           class="form-control" autocomplete="email" required autofocus>
+                </div>
+
+                <div class="mb-3">
+                    <label for="password" class="form-label">Mot de passe</label>
+                    <input type="password" name="_password" id="password"
+                           class="form-control" autocomplete="current-password" required>
+                </div>
+
+                <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+
+                <button type="submit" class="btn btn-primary btn-lg w-100">
+                    <i class="bi bi-box-arrow-in-right"></i> Se connecter
+                </button>
+            </form>
+        </div>
+
+        <p class="text-center text-secondary mt-3 mb-0">
+            Pas encore de compte ?
+            <a href="{{ path('app_register') }}" class="fw-semibold">Créer un compte</a>
+        </p>
+
+    </div>
+</div>
 {% endblock %}
