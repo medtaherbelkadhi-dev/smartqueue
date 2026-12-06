@@ -4,192 +4,80 @@
 
 {% block body %}
 
-<style>
-    body {
-        margin: 0;
-        font-family: Arial, sans-serif;
-        background: #f4f7fb;
-    }
+<section style="background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff;">
+    <div class="sq-container py-5">
+        <div class="row align-items-center py-4 g-4">
 
-    .navbar {
-        background: #1e293b;
-        padding: 18px 50px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
+            <div class="col-lg-7">
+                <span class="badge rounded-pill text-bg-primary mb-3 px-3 py-2">
+                    <i class="bi bi-lightning-charge"></i> Gestion intelligente des files d'attente
+                </span>
 
-    .logo {
-        color: white;
-        font-size: 25px;
-        font-weight: bold;
-    }
+                <h1 class="display-4 fw-bold mb-3">
+                    Bienvenue sur <span style="color: #60a5fa;">SmartQueue</span>
+                </h1>
 
-    .nav-links {
-        display: flex;
-        gap: 15px;
-        align-items: center;
-    }
+                <p class="lead mb-4" style="color: rgba(255, 255, 255, 0.75);">
+                    Choisissez un service, prenez votre ticket en un clic et suivez votre position
+                    en temps réel, sans attendre debout.
+                </p>
 
-    .nav-links a {
-        color: white;
-        text-decoration: none;
-        padding: 9px 16px;
-        border-radius: 6px;
-    }
+                <div class="d-flex flex-wrap gap-2">
+                    {% if app.user %}
+                        <a href="{{ path('app_services') }}" class="btn btn-light btn-lg">
+                            <i class="bi bi-ticket-perforated"></i> Prendre un ticket
+                        </a>
+                        <a href="{{ path('app_dashboard') }}" class="btn btn-outline-light btn-lg">
+                            <i class="bi bi-speedometer2"></i> Mon tableau de bord
+                        </a>
+                    {% else %}
+                        <a href="{{ path('app_register') }}" class="btn btn-light btn-lg">
+                            <i class="bi bi-person-plus"></i> Créer un compte
+                        </a>
+                        <a href="{{ path('app_login') }}" class="btn btn-outline-light btn-lg">
+                            <i class="bi bi-box-arrow-in-right"></i> Se connecter
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
 
-    .nav-links a:hover {
-        background: #334155;
-    }
-
-    .btn-primary {
-        background: #2563eb;
-    }
-
-    .hero {
-        min-height: 75vh;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        text-align: center;
-        padding: 40px 20px;
-    }
-
-    .hero-content {
-        max-width: 750px;
-    }
-
-    .hero h1 {
-        font-size: 58px;
-        margin-bottom: 15px;
-        color: #1e293b;
-    }
-
-    .hero h1 span {
-        color: #2563eb;
-    }
-
-    .hero h2 {
-        font-size: 28px;
-        color: #475569;
-        font-weight: normal;
-        margin-bottom: 20px;
-    }
-
-    .hero p {
-        color: #64748b;
-        font-size: 18px;
-        line-height: 1.6;
-        margin-bottom: 35px;
-    }
-
-    .buttons {
-        display: flex;
-        justify-content: center;
-        gap: 15px;
-    }
-
-    .button {
-        text-decoration: none;
-        padding: 14px 28px;
-        border-radius: 8px;
-        font-size: 16px;
-        font-weight: bold;
-    }
-
-    .button-primary {
-        background: #2563eb;
-        color: white;
-    }
-
-    .button-secondary {
-        background: white;
-        color: #2563eb;
-        border: 2px solid #2563eb;
-    }
-
-    .button:hover {
-        opacity: 0.9;
-    }
-
-    .welcome {
-        color: white;
-        margin-right: 10px;
-    }
-</style>
-
-<nav class="navbar">
-
-    <div class="logo">
-        SmartQueue
-    </div>
-
-    <div class="nav-links">
-
-        {% if app.user %}
-            <span class="welcome">
-                Bonjour {{ app.user.userIdentifier }}
-            </span>
-
-            <a href="{{ path('app_logout') }}">
-                Déconnexion
-            </a>
-        {% else %}
-            <a href="{{ path('app_login') }}">
-                Connexion
-            </a>
-
-            <a href="{{ path('app_register') }}" class="btn-primary">
-                Inscription
-            </a>
-        {% endif %}
-
-    </div>
-
-</nav>
-
-<section class="hero">
-
-    <div class="hero-content">
-
-        <h1>
-            Bienvenue sur <span>SmartQueue</span>
-        </h1>
-
-        <h2>
-            Gestion intelligente des files d'attente
-        </h2>
-
-        <p>
-            SmartQueue permet de gérer les files d'attente de manière
-            simple, rapide et efficace. Choisissez un service,
-            prenez votre ticket et suivez votre position.
-        </p>
-
-        <div class="buttons">
-
-            {% if app.user %}
-
-                <a href="#" class="button button-primary">
-                    Prendre un ticket
-                </a>
-
-            {% else %}
-
-                <a href="{{ path('app_login') }}" class="button button-primary">
-                    Se connecter
-                </a>
-
-                <a href="{{ path('app_register') }}" class="button button-secondary">
-                    Créer un compte
-                </a>
-
-            {% endif %}
+            <div class="col-lg-5 d-none d-lg-block text-center">
+                <i class="bi bi-ticket-perforated" style="font-size: 9rem; color: #60a5fa; opacity: 0.9;"></i>
+            </div>
 
         </div>
+    </div>
+</section>
 
+<section class="sq-container py-5">
+    <div class="text-center mb-4">
+        <h2 class="h3 fw-bold mb-1">Comment ça marche ?</h2>
+        <p class="text-secondary mb-0">Trois étapes simples</p>
     </div>
 
+    <div class="row g-4">
+        <div class="col-12 col-md-4">
+            <div class="sq-card text-center h-100">
+                <i class="bi bi-grid text-primary" style="font-size: 2.5rem;"></i>
+                <h3 class="h5 fw-bold mt-2">1. Choisissez un service</h3>
+                <p class="text-secondary mb-0">Parcourez les services disponibles et filtrez par catégorie.</p>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="sq-card text-center h-100">
+                <i class="bi bi-ticket-perforated text-primary" style="font-size: 2.5rem;"></i>
+                <h3 class="h5 fw-bold mt-2">2. Prenez votre ticket</h3>
+                <p class="text-secondary mb-0">Un clic suffit pour obtenir votre numéro dans la file.</p>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="sq-card text-center h-100">
+                <i class="bi bi-bell text-primary" style="font-size: 2.5rem;"></i>
+                <h3 class="h5 fw-bold mt-2">3. Suivez votre position</h3>
+                <p class="text-secondary mb-0">Soyez notifié quand votre tour approche et quand vous êtes appelé.</p>
+            </div>
+        </div>
+    </div>
 </section>
 
 {% endblock %}

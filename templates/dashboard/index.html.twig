@@ -1,405 +1,95 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends 'base.html.twig' %}
 
-    <title>SmartQueue - Mon tableau de bord</title>
+{% block title %}Mon tableau de bord - SmartQueue{% endblock %}
 
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+{% block body %}
+{% set couleurs = {'En attente': 'warning', 'En cours': 'success', 'Terminé': 'secondary'} %}
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f7fb;
-            color: #1f2937;
-        }
+<div class="sq-container py-4">
 
-        /* NAVBAR */
-
-        .navbar {
-            background: #1e3a8a;
-            color: white;
-            padding: 18px 50px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .logo {
-            font-size: 24px;
-            font-weight: bold;
-        }
-
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 25px;
-        }
-
-        .nav-links a {
-            color: white;
-            text-decoration: none;
-            font-size: 15px;
-        }
-
-        .nav-links a:hover {
-            text-decoration: underline;
-        }
-
-        .user-email {
-            font-size: 14px;
-            opacity: 0.9;
-        }
-
-        /* CONTAINER */
-
-        .container {
-            max-width: 1100px;
-            margin: 40px auto;
-            padding: 0 20px;
-        }
-
-        .page-title {
-            margin-bottom: 8px;
-            font-size: 32px;
-            color: #1e3a8a;
-        }
-
-        .welcome {
-            color: #6b7280;
-            margin-bottom: 30px;
-        }
-
-        /* TICKETS */
-
-        .tickets-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 25px;
-        }
-
-        .ticket-card {
-            background: white;
-            border-radius: 15px;
-            padding: 25px;
-            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
-            border: 1px solid #e5e7eb;
-            transition: 0.2s;
-        }
-
-        .ticket-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
-        }
-
-        .ticket-number {
-            font-size: 36px;
-            font-weight: bold;
-            color: #1e3a8a;
-            margin-bottom: 10px;
-        }
-
-        .service {
-            font-size: 18px;
-            font-weight: bold;
-            margin-bottom: 18px;
-        }
-
-        .ticket-info {
-            margin: 8px 0;
-            color: #4b5563;
-        }
-
-        /* NOTIFICATIONS */
-
-        .notification {
-            margin-top: 20px;
-            padding: 15px;
-            border-radius: 10px;
-            font-size: 15px;
-            line-height: 1.6;
-        }
-
-        .notification.success {
-            background: #dcfce7;
-            color: #166534;
-            border-left: 5px solid #22c55e;
-        }
-
-        .notification.warning {
-            background: #fff7ed;
-            color: #9a3412;
-            border-left: 5px solid #f97316;
-        }
-
-        .notification.waiting {
-            background: #f3f4f6;
-            color: #374151;
-            border-left: 5px solid #9ca3af;
-        }
-
-        /* BUTTON */
-
-        .ticket-button {
-            display: inline-block;
-            margin-top: 20px;
-            padding: 11px 18px;
-            background: #1e3a8a;
-            color: white;
-            text-decoration: none;
-            border-radius: 8px;
-            transition: 0.2s;
-        }
-
-        .ticket-button:hover {
-            background: #172554;
-        }
-
-        /* EMPTY */
-
-        .empty-state {
-            background: white;
-            padding: 50px;
-            border-radius: 15px;
-            text-align: center;
-            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
-        }
-
-        .empty-state h3 {
-            font-size: 24px;
-            margin-bottom: 10px;
-        }
-
-        .empty-state p {
-            color: #6b7280;
-            margin-bottom: 10px;
-        }
-
-        /* FOOTER */
-
-        .footer {
-            text-align: center;
-            margin-top: 50px;
-            padding: 25px;
-            color: #9ca3af;
-            font-size: 14px;
-        }
-
-        @media (max-width: 700px) {
-
-            .navbar {
-                padding: 15px 20px;
-                flex-direction: column;
-                gap: 15px;
-            }
-
-            .nav-links {
-                gap: 15px;
-                flex-wrap: wrap;
-                justify-content: center;
-            }
-
-            .page-title {
-                font-size: 26px;
-            }
-
-            .ticket-number {
-                font-size: 30px;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-<nav class="navbar">
-
-    <div class="logo">
-        SmartQueue
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Mon tableau de bord</h1>
+            <p class="text-secondary mb-0">Bienvenue <strong>{{ app.user.userIdentifier }}</strong></p>
+        </div>
+        <a href="{{ path('app_services') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Nouveau ticket
+        </a>
     </div>
-
-    <div class="nav-links">
-
-        <a href="{{ path('app_home') }}">
-            Accueil
-        </a>
-
-        <a href="{{ path('app_services') }}">
-            Services
-        </a>
-
-        <a href="{{ path('app_dashboard') }}">
-            Mon dashboard
-        </a>
-
-        <span class="user-email">
-            {{ app.user.email }}
-        </span>
-
-        <a href="{{ path('app_logout') }}">
-            Déconnexion
-        </a>
-
-    </div>
-
-</nav>
-
-
-<main class="container">
-
-    <h1 class="page-title">
-        Mon tableau de bord
-    </h1>
-
-    <p class="welcome">
-        Bienvenue <strong>{{ app.user.email }}</strong>
-    </p>
-
 
     {% if tickets|length > 0 %}
-
-        <div class="tickets-grid">
-
+        <div class="row g-4">
             {% for item in tickets %}
-
                 {% set ticket = item.ticket %}
                 {% set ticketsAhead = item.ticketsAhead %}
 
-                <div class="ticket-card">
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="sq-card h-100 d-flex flex-column">
 
-                    <div class="ticket-number">
-                        {{ ticket.numero }}
-                    </div>
-
-                    <div class="service">
-                        {{ ticket.service.nom }}
-                    </div>
-
-                    <div class="ticket-info">
-                        <strong>Statut :</strong>
-                        {{ ticket.status }}
-                    </div>
-
-                    <div class="ticket-info">
-                        <strong>Date :</strong>
-                        {{ ticket.dateCreation|date('d/m/Y à H:i') }}
-                    </div>
-
-
-                    {% if ticket.status == 'En cours' %}
-
-                        <div class="notification success">
-                            <strong>🟢 C'est votre tour !</strong>
-                            <br>
-                            Votre ticket est actuellement appelé.
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div class="display-6 fw-bold text-primary">{{ ticket.numero }}</div>
+                            <span class="badge text-bg-{{ couleurs[ticket.status]|default('secondary') }}">{{ ticket.status }}</span>
                         </div>
 
+                        <div class="fw-semibold">{{ ticket.service.nom }}</div>
+                        <div class="text-secondary small mb-3">
+                            <i class="bi bi-calendar3"></i> {{ ticket.dateCreation|date('d/m/Y à H:i') }}
+                        </div>
 
-                    {% elseif ticket.status == 'En attente' %}
-
-                        {% if ticketsAhead == 0 %}
-
-                            <div class="notification success">
-                                <strong>🟢 Vous êtes le prochain !</strong>
-                                <br>
-                                Préparez-vous, votre tour arrive.
+                        {% if ticket.status == 'En cours' %}
+                            <div class="alert alert-success mb-3">
+                                <strong><i class="bi bi-megaphone"></i> C'est votre tour !</strong><br>
+                                Votre ticket est actuellement appelé.
                             </div>
-
-                        {% elseif ticketsAhead == 1 %}
-
-                            <div class="notification warning">
-                                <strong>🟠 Vous serez appelé prochainement !</strong>
-                                <br>
-                                <strong>1 personne</strong> avant vous.
+                        {% elseif ticket.status == 'En attente' %}
+                            {% if ticketsAhead == 0 %}
+                                <div class="alert alert-success mb-3">
+                                    <strong><i class="bi bi-arrow-right-circle"></i> Vous êtes le prochain !</strong><br>
+                                    Préparez-vous, votre tour arrive.
+                                </div>
+                            {% elseif ticketsAhead == 1 %}
+                                <div class="alert alert-warning mb-3">
+                                    <strong><i class="bi bi-hourglass-split"></i> Vous serez appelé prochainement !</strong><br>
+                                    <strong>1 personne</strong> avant vous.
+                                </div>
+                            {% elseif ticketsAhead <= 2 %}
+                                <div class="alert alert-warning mb-3">
+                                    <strong><i class="bi bi-hourglass-split"></i> Votre tour approche !</strong><br>
+                                    <strong>{{ ticketsAhead }} personnes</strong> avant vous.
+                                </div>
+                            {% else %}
+                                <div class="alert alert-light border mb-3">
+                                    <strong><i class="bi bi-people"></i> En attente</strong><br>
+                                    <strong>{{ ticketsAhead }} personnes</strong> avant vous.
+                                </div>
+                            {% endif %}
+                        {% elseif ticket.status == 'Terminé' %}
+                            <div class="alert alert-light border mb-3">
+                                <strong><i class="bi bi-check-circle"></i> Ticket terminé</strong><br>
+                                Ce ticket a déjà été traité.
                             </div>
-
-                        {% elseif ticketsAhead <= 2 %}
-
-                            <div class="notification warning">
-                                <strong>🟡 Votre tour approche !</strong>
-                                <br>
-                                <strong>{{ ticketsAhead }} personnes</strong>
-                                avant vous.
-                            </div>
-
                         {% else %}
-
-                            <div class="notification waiting">
-                                <strong>⚪ En attente</strong>
-                                <br>
-                                <strong>{{ ticketsAhead }} personnes</strong>
-                                avant vous.
-                            </div>
-
+                            <div class="alert alert-light border mb-3">{{ ticket.status }}</div>
                         {% endif %}
 
+                        <a href="{{ path('app_ticket_show', {id: ticket.id}) }}" class="btn btn-outline-primary mt-auto">
+                            Voir le ticket
+                        </a>
 
-                    {% elseif ticket.status == 'Terminé' %}
-
-                        <div class="notification waiting">
-                            <strong>⚫ Ticket terminé</strong>
-                            <br>
-                            Ce ticket a déjà été traité.
-                        </div>
-
-                    {% else %}
-
-                        <div class="notification waiting">
-                            {{ ticket.status }}
-                        </div>
-
-                    {% endif %}
-
-
-                    <a
-                        href="{{ path('app_ticket_show', {'id': ticket.id}) }}"
-                        class="ticket-button"
-                    >
-                        Voir le ticket
-                    </a>
-
+                    </div>
                 </div>
-
             {% endfor %}
-
         </div>
-
     {% else %}
-
-        <div class="empty-state">
-
-            <h3>
-                Aucun ticket
-            </h3>
-
-            <p>
-                Vous n'avez pas encore pris de ticket.
-            </p>
-
-            <a
-                href="{{ path('app_services') }}"
-                class="ticket-button"
-            >
-                Prendre un ticket
+        <div class="sq-card text-center py-5">
+            <i class="bi bi-inbox text-secondary" style="font-size: 3rem;"></i>
+            <h2 class="h5 fw-bold mt-2">Aucun ticket</h2>
+            <p class="text-secondary">Vous n'avez pas encore pris de ticket.</p>
+            <a href="{{ path('app_services') }}" class="btn btn-primary">
+                <i class="bi bi-ticket-perforated"></i> Prendre un ticket
             </a>
-
         </div>
-
     {% endif %}
 
-</main>
-
-
-<footer class="footer">
-
-    SmartQueue © {{ "now"|date("Y") }}
-
-</footer>
-
-</body>
-</html>
+</div>
+{% endblock %}

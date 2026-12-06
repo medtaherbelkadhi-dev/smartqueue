@@ -1,120 +1,97 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}SmartQueue - Services{% endblock %}
+{% block title %}Services - SmartQueue{% endblock %}
 
 {% block body %}
+<div class="sq-container py-4">
 
-<style>
-    body {
-        margin: 0;
-        font-family: Arial, sans-serif;
-        background: #f4f7fb;
-    }
-
-    .navbar {
-        background: #1e293b;
-        padding: 18px 50px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    .logo {
-        color: white;
-        font-size: 25px;
-        font-weight: bold;
-    }
-
-    .back {
-        color: white;
-        text-decoration: none;
-    }
-
-    .container {
-        max-width: 1000px;
-        margin: 60px auto;
-        padding: 0 20px;
-    }
-
-    h1 {
-        text-align: center;
-        color: #1e293b;
-        margin-bottom: 40px;
-    }
-
-    .services {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 25px;
-    }
-
-    .service {
-        background: white;
-        padding: 30px;
-        border-radius: 12px;
-        text-align: center;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-    }
-
-    .service h2 {
-        color: #2563eb;
-        margin-bottom: 20px;
-    }
-
-    .ticket-button {
-        display: inline-block;
-        background: #2563eb;
-        color: white;
-        text-decoration: none;
-        padding: 10px 20px;
-        border-radius: 7px;
-    }
-
-    .ticket-button:hover {
-        background: #1d4ed8;
-    }
-</style>
-
-<nav class="navbar">
-
-    <div class="logo">
-        SmartQueue
+    <div class="mb-4">
+        <h1 class="h3 fw-bold mb-1">Nos services</h1>
+        <p class="text-secondary mb-0">Choisissez un service et prenez votre ticket en un clic</p>
     </div>
 
-    <a href="{{ path('app_home') }}" class="back">
-        ← Accueil
-    </a>
-
-</nav>
-
-<div class="container">
-
-    <h1>Choisissez un service</h1>
-
-    <div class="services">
-
-        {% for service in services %}
-
-            <div class="service">
-
-                <h2>
-                    {{ service.nom }}
-                </h2>
-
-                <a href="{{ path('app_ticket_create', {'id': service.id}) }}" class="ticket-button">
-                    Prendre un ticket
-                </a>
-
+    <form method="get" action="{{ path('app_services') }}" class="sq-card mb-4">
+        <div class="row g-2 align-items-end">
+            <div class="col-12 col-md-5">
+                <label for="q" class="form-label small text-secondary mb-1">Rechercher</label>
+                <input type="search" id="q" name="q" value="{{ motCle }}" class="form-control" placeholder="Nom ou description du service…">
             </div>
+            <div class="col-12 col-md-4">
+                <label for="categorie" class="form-label small text-secondary mb-1">Catégorie</label>
+                <select id="categorie" name="categorie" class="form-select">
+                    <option value="">Toutes les catégories</option>
+                    {% for categorie in categories %}
+                        <option value="{{ categorie.id }}" {{ categorieActive == categorie.id ? 'selected' : '' }}>{{ categorie.nom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-search"></i> Filtrer</button>
+                {% if motCle or categorieActive %}
+                    <a href="{{ path('app_services') }}" class="btn btn-outline-secondary" title="Réinitialiser"><i class="bi bi-x-lg"></i></a>
+                {% endif %}
+            </div>
+        </div>
+    </form>
 
+    <div class="row g-4">
+        {% for service in services %}
+            {% set enAttente = service.tickets|filter(t => t.status == 'En attente')|length %}
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="sq-card p-0 h-100 d-flex flex-column overflow-hidden">
+
+                    {% if service.image %}
+                        <img src="{{ asset('uploads/services/' ~ service.image) }}"
+                             alt="{{ service.nom }}"
+                             style="width: 100%; height: 180px; object-fit: cover;">
+                    {% else %}
+                        <div class="d-flex align-items-center justify-content-center text-secondary"
+                             style="height: 180px; background: #e2e8f0;">
+                            <i class="bi bi-image fs-1"></i>
+                        </div>
+                    {% endif %}
+
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                            <h2 class="h5 fw-bold mb-0">{{ service.nom }}</h2>
+                            {% if service.categorie %}
+                                <span class="badge text-bg-primary">{{ service.categorie.nom }}</span>
+                            {% endif %}
+                        </div>
+
+                        <p class="text-secondary small flex-grow-1 mb-3">
+                            {% if service.description %}
+                                {{ service.description|length > 110 ? service.description|slice(0, 110) ~ '…' : service.description }}
+                            {% else %}
+                                Aucune description.
+                            {% endif %}
+                        </p>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="small text-secondary">
+                                <i class="bi bi-people"></i> {{ enAttente }} en attente
+                            </span>
+
+                            <form method="post" action="{{ path('app_ticket_create', {id: service.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('ticket' ~ service.id) }}">
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-ticket-perforated"></i> Prendre un ticket
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
         {% else %}
-
-            <p>Aucun service disponible.</p>
-
+            <div class="col-12">
+                <div class="sq-card text-center text-secondary py-5">
+                    <i class="bi bi-search fs-1"></i>
+                    <div class="mt-2">Aucun service ne correspond à votre recherche.</div>
+                </div>
+            </div>
         {% endfor %}
-
     </div>
 
 </div>
-
 {% endblock %}
