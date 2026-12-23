@@ -22,7 +22,10 @@ class ServiceController extends AbstractController
         CategorieRepository $categorieRepository
     ): Response {
         $motCle = trim($request->query->getString('q'));
-        $categorieId = $request->query->getInt('categorie') ?: null;
+       
+ // Une catégorie vide ou invalide = pas de filtre
+        $categorie = $request->query->getString('categorie');
+        $categorieId = ctype_digit($categorie) ? (int) $categorie : null;
 
         return $this->render('service/index.html.twig', [
             'services' => $serviceRepository->search($motCle, $categorieId),
