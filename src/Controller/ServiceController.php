@@ -7,6 +7,7 @@ use App\Entity\Service;
 use App\Entity\Ticket;
 use App\Repository\CategorieRepository;
 use App\Repository\ServiceRepository;
+use App\Repository\TicketRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -22,8 +23,8 @@ class ServiceController extends AbstractController
         CategorieRepository $categorieRepository
     ): Response {
         $motCle = trim($request->query->getString('q'));
-       
- // Une catégorie vide ou invalide = pas de filtre
+
+        // Une catégorie vide ou invalide = pas de filtre
         $categorie = $request->query->getString('categorie');
         $categorieId = ctype_digit($categorie) ? (int) $categorie : null;
 
@@ -39,13 +40,27 @@ class ServiceController extends AbstractController
     public function createTicket(
         Service $service,
         Request $request,
-        EntityManagerInterface $entityManager
+        EntityManagerInterface $entityManager,
+        TicketRepository $ticketRepository
     ): Response {
         $this->denyAccessUnlessGranted('ROLE_USER');
 
         // Protection CSRF
         if (!$this->isCsrfTokenValid('ticket' . $service->getId(), $request->getPayload()->getString('_token'))) {
             $this->addFlash('danger', 'Action non autorisée (jeton de sécurité invalide).');
+
+            return $this->redirectToRoute('app_services');
+        }
+
+        // Un seul ticket actif par client et par service
+        $ticketsActifs = $ticketRepository->count([
+            'client' => $this->getUser(),
+            'service' => $service,
+            'status' => ['En attente', 'En cours'],
+        ]);
+
+        if ($ticketsActifs > 0) {
+            $this->addFlash('warning', 'Vous avez déjà un ticket actif pour ce service.');
 
             return $this->redirectToRoute('app_services');
         }
